@@ -12,11 +12,11 @@ export function DemoSwitcher({ current }: { current: StepId }) {
         <p className="shrink-0 text-xs font-semibold tracking-wide uppercase text-slate-300">
           Демо: состояние заявки
         </p>
-        <ul className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:pb-0">
+        <ul className="flex flex-wrap gap-1.5">
           {PROCESSING_STEPS.map((step, i) => {
             const active = step.id === current;
             return (
-              <li key={step.id} className="shrink-0">
+              <li key={step.id}>
                 <Link
                   href={`?state=${step.id}`}
                   scroll={false}

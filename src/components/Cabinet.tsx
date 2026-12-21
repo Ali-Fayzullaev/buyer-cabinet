@@ -36,7 +36,10 @@ export function Cabinet({ stateId }: { stateId: StepId }) {
           <h2 id="items-heading" className="text-lg font-semibold">
             Позиции{" "}
             <span className="font-normal text-slate-600 tabular-nums">
-              · подобрано {totals.pricedCount} из {totals.totalCount}
+              ·{" "}
+              {state.pendingView === "excluded"
+                ? `в заказе ${totals.pricedCount} из ${totals.totalCount} запрошенных`
+                : `подобрано ${totals.pricedCount} из ${totals.totalCount}`}
             </span>
           </h2>
 
