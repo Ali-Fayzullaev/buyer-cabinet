@@ -60,6 +60,21 @@ describe("демо-состояния", () => {
     expect(withAction).toEqual(["decision", "approved"]);
   });
 
+  it("решение возвращает к подбору или открывает окончательный счёт", () => {
+    expect(states.decision.action?.buttons).toEqual([
+      { label: "Согласовать без позиции 10", target: "approved" },
+      { label: "Подождать", target: "matching" },
+    ]);
+    expect(states.approved.invoice).toBe("final");
+    expect(states.matching.invoice).toBe("preliminary");
+  });
+
+  it("сообщение об оплате не подтверждает поступление денег", () => {
+    expect(states.approved.action?.buttons[0].target).toBe("report");
+    expect(states.approved.payment).toBe("awaiting");
+    expect(states.assembling.payment).toBe("paid");
+  });
+
   it("позиция 10: «Не удалось подобрать» на шаге 3, «Исключена» на шагах 4–6", () => {
     expect(states.decision.pendingView).toBe("unavailable");
     for (const id of ["approved", "assembling", "shipped"] as const) {

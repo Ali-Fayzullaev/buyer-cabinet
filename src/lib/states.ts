@@ -85,7 +85,7 @@ export type DemoState = {
   /** Блок «Что дальше». */
   next: string;
   /** Блок «Нужно ваше действие», если оно требуется. */
-  action?: { text: string; buttons: string[] };
+  action?: { text: string; buttons: { label: string; target: StepId | "report" }[] };
   /** Прогресс подбора (только на шаге подбора). */
   progress?: { done: number; total: number };
   payment: PaymentStatusId;
@@ -149,7 +149,10 @@ export function buildDemoStates(totals: Totals): Record<StepId, DemoState> {
       next: "После вашего решения выставим окончательный счёт.",
       action: {
         text: `Согласуйте заказ без ${pending} — или подождите, и мы продолжим поиск.`,
-        buttons: [`Согласовать без ${pending}`, "Подождать"],
+        buttons: [
+          { label: `Согласовать без ${pending}`, target: "approved" },
+          { label: "Подождать", target: "matching" },
+        ],
       },
       payment: "unpaid",
       paymentNote: "Оплачивать пока не нужно: сначала ваше решение.",
@@ -166,7 +169,7 @@ export function buildDemoStates(totals: Totals): Record<StepId, DemoState> {
       next: "Как только оплата поступит, начнём комплектовать заказ.",
       action: {
         text: "Если уже оплатили счёт, сообщите нам об этом. В демо используется учебный PDF, переводить деньги не нужно.",
-        buttons: ["Сообщить об оплате"],
+        buttons: [{ label: "Сообщить об оплате", target: "report" }],
       },
       payment: "awaiting",
       paymentNote: `К оплате ${sum}.`,

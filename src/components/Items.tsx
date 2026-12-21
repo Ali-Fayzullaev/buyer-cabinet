@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import type { Ref } from "react";
 import { Search, SearchX, X } from "lucide-react";
 import type { OrderItem } from "@/data/types";
 import type { DemoState } from "@/lib/states";
@@ -9,12 +9,18 @@ import { ItemCard } from "./ItemCard";
 import { ItemsTable } from "./ItemsTable";
 import { Totals } from "./Totals";
 
-type Props = { items: OrderItem[]; state: DemoState; totals: OrderTotals };
-type Filter = "all" | OrderItem["status"];
+export type ItemSearch = { filter: "all" | OrderItem["status"]; query: string };
+type Props = {
+  ref: Ref<HTMLElement>;
+  items: OrderItem[];
+  state: DemoState;
+  totals: OrderTotals;
+  search: ItemSearch;
+  onSearch: (value: ItemSearch) => void;
+};
 
-export function Items({ items, state, totals }: Props) {
-  const [filter, setFilter] = useState<Filter>("all");
-  const [query, setQuery] = useState("");
+export function Items({ ref, items, state, totals, search: { filter, query }, onSearch }: Props) {
+  const setQuery = (value: string) => onSearch({ filter, query: value });
   const { pendingView } = state;
   const tabs = [
     ["all", "Все", totals.totalCount],
@@ -29,12 +35,12 @@ export function Items({ items, state, totals }: Props) {
   );
 
   return (
-    <section aria-labelledby="items-heading" className="panel items">
+    <section ref={ref} tabIndex={-1} id="items" aria-labelledby="items-heading" className="panel items">
       <div className="items-toolbar">
         <h2 id="items-heading">Состав заявки</h2>
         <div className="filters" role="group" aria-label="Фильтр по статусу">
           {tabs.map(([key, label, count]) => (
-            <button key={key} aria-pressed={filter === key} onClick={() => setFilter(key)}>
+            <button key={key} aria-pressed={filter === key} onClick={() => onSearch({ filter: key, query })}>
               {label} <span>{count}</span>
             </button>
           ))}
@@ -48,16 +54,16 @@ export function Items({ items, state, totals }: Props) {
         </div>
       </div>
       <span className="sr-only" role="status">Показано позиций: {visibleItems.length}</span>
-      <ItemsTable items={items} visible={new Set(visibleItems)} pendingView={pendingView} />
+      <ItemsTable key={filter} items={items} visible={new Set(visibleItems)} pendingView={pendingView} />
       {visibleItems.length ? (
-        <div className="mobile-items">
+        <div className="mobile-items" key={filter + "-mobile"}>
           {visibleItems.map(item => <ItemCard key={item.id} item={item} pendingView={pendingView} />)}
         </div>
       ) : (
         <div className="empty">
           <SearchX size={30} />
           <h3>Ничего не найдено</h3>
-          <button className="btn" onClick={() => { setFilter("all"); setQuery(""); }}>
+          <button className="btn" onClick={() => onSearch({ filter: "all", query: "" })}>
             Сбросить поиск и фильтр
           </button>
         </div>
