@@ -1,59 +1,76 @@
-import type { Invoice } from "@/data/types";
-import { formatRub } from "@/lib/money";
-import { PAYMENT_LABELS, type DemoState } from "@/lib/states";
-import { InvoiceButton } from "./InvoiceButton";
+"use client";
 
-type Props = {
-  orderNumber: string;
-  state: DemoState;
-  totalKopecks: number;
-  invoice: Invoice;
+import { useRef, useState } from "react";
+import Image from "next/image";
+import { Building2, Check, ChevronDown, Link2, Printer, X } from "lucide-react";
+import type { Order } from "@/data/types";
+import type { StepId } from "@/lib/states";
+import { DemoSwitcher } from "./DemoSwitcher";
+import { PayerDetails } from "./PayerDetails";
+
+const statuses: Record<StepId, string> = {
+  received: "Получена",
+  matching: "В работе",
+  decision: "На согласовании",
+  approved: "Согласована",
+  assembling: "Сборка",
+  shipped: "Отгружена",
 };
 
-export function Header({ orderNumber, state, totalKopecks, invoice }: Props) {
-  const hasInvoice = state.invoice !== "none";
-  return (
-    <header className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Заявка № {orderNumber}</h1>
-          <dl className="mt-2 flex flex-wrap gap-2 text-sm">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-accent-50 px-3 py-1 text-accent-800 ring-1 ring-accent-200">
-              <dt className="sr-only">Обработка:</dt>
-              <dd className="font-medium">
-                {state.title}
-                {state.progress && `, ${state.progress.done} из ${state.progress.total}`}
-              </dd>
-            </div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-slate-700 ring-1 ring-slate-200">
-              <dt>Оплата:</dt>
-              <dd className="font-medium">{PAYMENT_LABELS[state.payment]}</dd>
-            </div>
-          </dl>
-          <p className="mt-3 text-sm text-slate-700 sm:text-base">
-            <span className="font-medium text-slate-900">Что дальше: </span>
-            {state.next}
-          </p>
-        </div>
+export function Header({ order, current }: { order: Order; current: StepId }) {
+  const payerDialog = useRef<HTMLDialogElement>(null);
+  const [message, setMessage] = useState("");
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  async function share() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setMessage("Ссылка скопирована");
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setMessage(""), 2300);
+    } catch {
+      window.prompt("Скопируйте ссылку на заявку", window.location.href);
+    }
+  }
 
-        <div className="flex flex-col gap-2 sm:items-end sm:text-right">
-          <p className="text-sm text-slate-600">
-            {state.totalsLabel}
-            <span className="block text-2xl font-semibold tabular-nums text-slate-900">
-              {formatRub(totalKopecks)}
-            </span>
-          </p>
-          <InvoiceButton
-            invoice={invoice}
-            available={hasInvoice}
-            unavailableHintId="header-invoice-hint"
-            className="w-full sm:w-auto"
-          />
-          {!hasInvoice && (
-            <p id="header-invoice-hint" className="text-xs text-slate-600">
-              {state.invoiceNote}
-            </p>
-          )}
+  return (
+    <header>
+      <div className="topbar">
+        <div className="container-page flex items-center">
+          <div className="brand">
+            <Image src="/icon.svg" alt="" width={36} height={36} />СнабПро
+          </div>
+          <span className="brand-caption">Кабинет покупателя</span>
+          <DemoSwitcher current={current} />
+          <button className="account" aria-label="Реквизиты плательщика" aria-haspopup="dialog"
+            onClick={() => payerDialog.current?.showModal()}>
+            <span className="avatar"><Building2 size={19} /></span>
+            <span className="hidden md:inline">{order.payer.name}</span>
+            <ChevronDown size={16} className="hidden md:block" />
+          </button>
+          <dialog ref={payerDialog} aria-labelledby="payer-heading" onClick={event => {
+            if (event.target === event.currentTarget) event.currentTarget.close();
+          }}>
+            <section className="dialog-content">
+              <form method="dialog" className="flex items-center justify-between gap-2">
+                <h2 id="payer-heading">Реквизиты плательщика</h2>
+                <button aria-label="Закрыть"><X size={21} /></button>
+              </form>
+              <PayerDetails payer={order.payer} />
+            </section>
+          </dialog>
+        </div>
+      </div>
+      <div className="container-page title-row">
+        <h1>Заявка № {order.number}</h1>
+        <span className={`badge order-status ${current}`}>{statuses[current]}</span>
+        <div className="tools flex gap-2">
+          <button className="btn" aria-label="Распечатать заявку" title="Распечатать заявку" onClick={() => window.print()}>
+            <Printer size={17} /><span>Печать</span>
+          </button>
+          <button className="btn" aria-label="Скопировать ссылку на заявку" title="Скопировать ссылку на заявку" onClick={share}>
+            {message ? <Check size={17} /> : <Link2 size={18} />}<span>Скопировать ссылку</span>
+          </button>
+          <span role="status" className="copy-message">{message}</span>
         </div>
       </div>
     </header>

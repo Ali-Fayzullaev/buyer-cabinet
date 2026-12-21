@@ -1,39 +1,39 @@
+"use client";
+
+import { useRef } from "react";
 import Link from "next/link";
+import { Check, ChevronDown, SlidersHorizontal } from "lucide-react";
 import { PROCESSING_STEPS, type StepId } from "@/lib/states";
 
-/** Панель для проверяющего: не часть кабинета, состояние хранится в ?state=... */
 export function DemoSwitcher({ current }: { current: StepId }) {
+  const details = useRef<HTMLDetailsElement>(null);
+  function close() {
+    if (details.current) {
+      details.current.open = false;
+      details.current.querySelector("summary")?.focus();
+    }
+  }
   return (
-    <nav
-      aria-label="Демо: состояние заявки"
-      className="border-b border-dashed border-slate-400 bg-slate-800 text-slate-100"
-    >
-      <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
-        <p className="shrink-0 text-xs font-semibold tracking-wide uppercase text-slate-300">
-          Демо: состояние заявки
-        </p>
-        <ul className="flex flex-wrap gap-1.5">
-          {PROCESSING_STEPS.map((step, i) => {
-            const active = step.id === current;
-            return (
-              <li key={step.id}>
-                <Link
-                  href={`?state=${step.id}`}
-                  scroll={false}
-                  aria-current={active ? "page" : undefined}
-                  className={`inline-block rounded-md px-2.5 py-1.5 text-xs whitespace-nowrap ${
-                    active
-                      ? "bg-white font-semibold text-slate-900"
-                      : "bg-slate-700 text-slate-100 hover:bg-slate-600"
-                  }`}
-                >
-                  {i + 1}. {step.label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-    </nav>
+    <details className="demo" ref={details}
+      onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+      }}
+      onKeyDown={event => { if (event.key === "Escape") close(); }}>
+      <summary className="btn">
+        <SlidersHorizontal size={16} />
+        <span>Демо<span className="hidden sm:inline">-режим</span></span>
+        <ChevronDown size={15} />
+      </summary>
+      <nav aria-label="Демо: состояние заявки">
+        <p>Этап обработки заявки</p>
+        {PROCESSING_STEPS.map((step, i) => (
+          <Link key={step.id} href={`?state=${step.id}`} scroll={false} onClick={close}
+            aria-current={step.id === current ? "page" : undefined}>
+            <span>{i + 1}</span>{step.label}
+            {step.id === current && <Check className="ml-auto" size={17} />}
+          </Link>
+        ))}
+      </nav>
+    </details>
   );
 }

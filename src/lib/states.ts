@@ -131,11 +131,11 @@ export function buildDemoStates(totals: Totals): Record<StepId, DemoState> {
     matching: {
       id: "matching",
       title: "Подбираем товары",
-      description: `Подобрали ${pricedCount} из ${totalCount} позиций, ищем предложение по ${pending}.`,
-      next: `Когда подберём ${positions(ids, "acc")}, пришлём обновлённое предложение. Оплачивать заранее не нужно.`,
+      description: `Ищем предложение по ${pending.replace(" ", "\u00a0")}.`,
+      next: "Когда закончим подбор, пришлём обновлённый счёт.",
       progress: { done: pricedCount, total: totalCount },
       payment: "unpaid",
-      paymentNote: "Счёт предварительный, оплачивать пока не нужно.",
+      paymentNote: "Сумма может измениться. Оплачивать пока не нужно.",
       invoice: "preliminary",
       invoiceNote: `Счёт на ${pricedCount} подобранных позиций. Может быть перевыставлен после подбора ${pending}.`,
       pendingView: "matching",
@@ -165,7 +165,7 @@ export function buildDemoStates(totals: Totals): Record<StepId, DemoState> {
       description: `Вы согласовали заказ из ${pricedCount} позиций, счёт выставлен.`,
       next: "Как только оплата поступит, начнём комплектовать заказ.",
       action: {
-        text: "Оплатите счёт по реквизитам в PDF. Если уже оплатили, сообщите нам — это ускорит комплектацию.",
+        text: "Если уже оплатили счёт, сообщите нам об этом. В демо используется учебный PDF, переводить деньги не нужно.",
         buttons: ["Сообщить об оплате"],
       },
       payment: "awaiting",
