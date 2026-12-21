@@ -34,6 +34,12 @@ export function ItemsTable({ items, visible, pendingView }: Props) {
                 <td className="font-semibold">{formatRub(item.lineTotalKopecks)}</td>
                 <td><Shipping eta={item.shippingEta} /></td>
               </>
+            ) : pendingView === "received" ? (
+              <>
+                <td className="unpriced">{pendingPrice(pendingView)}</td>
+                <td className="unpriced">{pendingPrice(pendingView)}</td>
+                <td className="unpriced">{pendingPrice(pendingView)}</td>
+              </>
             ) : (
               <td colSpan={3} className="pending-price">{pendingPrice(pendingView)}</td>
             )}

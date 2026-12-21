@@ -1,5 +1,6 @@
+import type { OrderItem, PendingItem } from "@/data/types";
 import { formatRub } from "./money";
-import type { Totals } from "./totals";
+import { computeTotals, isMatched } from "./totals";
 
 /* ---------- Обработка заявки ---------- */
 
@@ -71,12 +72,12 @@ export function paymentStages(status: PaymentStatusId): StepState[] {
 /* ---------- Демо-состояния ---------- */
 
 /** Как показывать позицию без предложения на данном шаге. */
-export type PendingView = "matching" | "unavailable" | "excluded";
+export type PendingView = "received" | "matching" | "unavailable" | "excluded";
 
 /** none — счёта нет; preliminary — на подобранные позиции; final — окончательный. */
 export type InvoiceAvailability = "none" | "preliminary" | "final";
 
-export type DemoState = {
+export type DemoState = ReturnType<typeof orderSnapshot> & {
   id: StepId;
   /** Короткий заголовок. */
   title: string;
@@ -104,8 +105,31 @@ function positions(ids: number[], form: "nom" | "gen" | "acc"): string {
   return `${word} ${ids[0]}`;
 }
 
-/** Все демо-состояния. Позиции и суммы одни и те же, меняются только статусы и тексты. */
-export function buildDemoStates(totals: Totals): Record<StepId, DemoState> {
+function orderSnapshot(items: OrderItem[]) {
+  const totals = computeTotals(items);
+  return {
+    items: [...totals.pendingItems, ...items.filter(isMatched)],
+    totals,
+    amount: totals.pricedCount ? formatRub(totals.pricedKopecks) : null,
+  };
+}
+
+/** До начала подбора доступны только исходные данные покупателя. */
+function requestedItem({ id, clientName, quantity, unit }: OrderItem): PendingItem {
+  return {
+    id, clientName, quantity, unit,
+    status: "pending",
+    supplierName: null,
+    supplierSku: null,
+    unitPriceKopecks: null,
+    lineTotalKopecks: null,
+    shippingEta: null,
+  };
+}
+
+export function buildDemoStates(items: OrderItem[]): Record<StepId, DemoState> {
+  const offer = orderSnapshot(items);
+  const { totals } = offer;
   const { pricedCount, totalCount } = totals;
   const ids = totals.pendingItems.map((i) => i.id);
   const pending = positions(ids, "gen"); // «позиции 10»
@@ -116,19 +140,21 @@ export function buildDemoStates(totals: Totals): Record<StepId, DemoState> {
 
   return {
     received: {
+      ...orderSnapshot(items.map(requestedItem)),
       id: "received",
       title: "Заявка получена",
       description: `Мы получили вашу заявку из ${totalCount} позиций и передали её менеджеру.`,
       next: "Подберём товары у поставщиков и пришлём предложение со счётом.",
       payment: "invoice_pending",
-      paymentNote: "Счёт появится после подбора товаров.",
+      paymentNote: "Пока от вас ничего не требуется.",
       invoice: "none",
       invoiceNote: "Счёт появится, когда мы подберём товары.",
-      pendingView: "matching",
-      totalsLabel: partialLabel,
-      totalsNote: "Сумма предварительная: подбор ещё идёт.",
+      pendingView: "received",
+      totalsLabel: "Сумма появится после подбора товаров",
+      totalsNote: "Цены и сроки отгрузки уточняем у поставщиков.",
     },
     matching: {
+      ...offer,
       id: "matching",
       title: "Подбираем товары",
       description: `Ищем предложение по ${pending.replace(" ", "\u00a0")}.`,
@@ -143,6 +169,7 @@ export function buildDemoStates(totals: Totals): Record<StepId, DemoState> {
       totalsNote: `Сумма может измениться после подбора ${pending}. Мы пришлём обновлённое предложение, оплачивать заранее не нужно.`,
     },
     decision: {
+      ...offer,
       id: "decision",
       title: "Нужно ваше решение",
       description: `Подбор закончен: по ${pending} не нашли подходящего предложения.`,
@@ -163,6 +190,7 @@ export function buildDemoStates(totals: Totals): Record<StepId, DemoState> {
       totalsNote: `Если согласуете заказ без ${pending}, итог останется ${sum}.`,
     },
     approved: {
+      ...offer,
       id: "approved",
       title: "Согласовано, ждём оплату",
       description: `Вы согласовали заказ из ${pricedCount} позиций, счёт выставлен.`,
@@ -180,6 +208,7 @@ export function buildDemoStates(totals: Totals): Record<StepId, DemoState> {
       totalsNote: `${capitalize(pendingNom)} исключена по вашему согласованию. Сумма окончательная и совпадает со счётом.`,
     },
     assembling: {
+      ...offer,
       id: "assembling",
       title: "Комплектуем заказ",
       description: "Оплата получена, собираем товары к отгрузке.",
@@ -193,6 +222,7 @@ export function buildDemoStates(totals: Totals): Record<StepId, DemoState> {
       totalsNote: `${capitalize(pendingNom)} исключена по вашему согласованию.`,
     },
     shipped: {
+      ...offer,
       id: "shipped",
       title: "Отгружено",
       description: "Заказ отгружен и передан в доставку.",
@@ -219,6 +249,11 @@ function capitalize(s: string): string {
  * price — что стоит вместо цены, суммы и срока (никогда не «0 ₽» и не голый прочерк).
  */
 export const PENDING_VIEW_TEXT: Record<PendingView, { badge: string; hint: string; price: string }> = {
+  received: {
+    badge: "Подбираем",
+    hint: "Запрос передан менеджеру",
+    price: "уточним",
+  },
   matching: {
     badge: "Подбираем",
     hint: "Ищем предложение у поставщиков",

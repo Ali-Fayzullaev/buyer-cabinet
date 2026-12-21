@@ -20,7 +20,7 @@ const steps = {
     detail: "Если подходящего предложения нет, можно согласовать заказ без этой позиции или попросить менеджера продолжить поиск.",
   },
   approved: {
-    icon: ReceiptText, label: "Счёт", short: "Счёт",
+    icon: ReceiptText, label: "Оплата", short: "Оплата",
     detail: "После согласования состав заказа зафиксирован. Сообщение покупателя об оплате и подтверждение поступления денег — отдельные события.",
   },
   assembling: {
@@ -49,7 +49,7 @@ export function StatusStepper({ state }: { state: DemoState }) {
           return (
             <li key={id} className={status} aria-current={status === "current" ? "step" : undefined}>
               <button type="button" aria-haspopup="dialog" onClick={() => setSelected(i)}
-                aria-label={`${label}. ${stageLabels[status]}. Подробнее`} title="Подробнее об этапе">
+                aria-label={`${id === "approved" ? "Оплата. " : ""}${label}. ${stageLabels[status]}. Подробнее`} title="Подробнее об этапе">
                 <span className="marker"><Icon size={18} strokeWidth={status === "upcoming" ? 1.8 : 2.4} /></span>
                 <span className="step-label">{steps[id].label}</span>
                 <span className="short-label">{steps[id].short}</span>

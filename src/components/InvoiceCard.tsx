@@ -3,15 +3,14 @@
 import { Eye, Info } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Invoice } from "@/data/types";
-import { formatRub } from "@/lib/money";
 import type { DemoState } from "@/lib/states";
 import { InvoiceButton } from "./InvoiceButton";
 import { InvoicePreview } from "./InvoicePreview";
 import { PaymentStatus } from "./PaymentStatus";
 
-type Props = { invoice: Invoice; state: DemoState; total: number };
+type Props = { invoice: Invoice; state: DemoState };
 
-export function InvoiceCard({ invoice, state, total }: Props) {
+export function InvoiceCard({ invoice, state }: Props) {
   const [preview, setPreview] = useState(false);
   const [pinned, setPinned] = useState(false);
   const buttons = useRef<HTMLDivElement>(null);
@@ -31,12 +30,18 @@ export function InvoiceCard({ invoice, state, total }: Props) {
         <h2 id="invoice-heading">Сумма заявки</h2>
         <PaymentStatus state={state} />
       </div>
-      <div className="amount">{formatRub(total)}</div>
-      <p className="amount-caption">
-        {state.progress
-          ? `Предварительно за ${state.progress.done} из ${state.progress.total} позиций`
-          : state.totalsLabel}
-      </p>
+      {state.amount === null ? (
+        <p className="amount-pending">{state.totalsLabel}</p>
+      ) : (
+        <>
+          <div className="amount">{state.amount}</div>
+          <p className="amount-caption">
+            {state.progress
+              ? `Предварительно за ${state.progress.done} из ${state.progress.total} позиций`
+              : state.totalsLabel}
+          </p>
+        </>
+      )}
       <div className="invoice-bottom">
         <div className="invoice-controls" ref={buttons}>
           <InvoiceButton invoice={invoice} available={available} />
@@ -53,7 +58,7 @@ export function InvoiceCard({ invoice, state, total }: Props) {
       {available && pinned && (
         <div className="mobile-invoice">
           <div><small>{state.invoice === "preliminary" ? "Предварительно" : "Сумма заявки"}</small>
-            <strong>{formatRub(total)}</strong>
+            <strong>{state.amount}</strong>
           </div>
           <InvoiceButton invoice={invoice} available />
         </div>

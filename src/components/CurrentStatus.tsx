@@ -6,6 +6,7 @@ import { ArrowDownRight } from "lucide-react";
 import { useState } from "react";
 import type { DemoState, StepId } from "@/lib/states";
 import { StatusStepper } from "./StatusStepper";
+import { PhotoViewer } from "./PhotoViewer";
 
 type Props = { state: DemoState; onPending: () => void };
 
@@ -18,9 +19,9 @@ export function CurrentStatus({ state, onPending }: Props) {
           <p>{state.description} {state.next}</p>
           {state.progress && <Progress {...state.progress} onPending={onPending} />}
         </div>
-        <div className="art">
+        <PhotoViewer className="art" title={state.title}>
           <Image src={`/${state.id}.webp`} width={660} height={440} alt="" loading="eager" />
-        </div>
+        </PhotoViewer>
       </div>
       <StatusStepper state={state} key={`steps-${state.id}`} />
     </section>

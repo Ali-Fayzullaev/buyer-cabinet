@@ -17,12 +17,20 @@ export function ItemCard({ item, pendingView }: { item: OrderItem; pendingView: 
             <div><dt>Цена</dt><dd>{formatRub(item.unitPriceKopecks)}</dd></div>
             <div><dt>Сумма</dt><dd className="font-semibold">{formatRub(item.lineTotalKopecks)}</dd></div>
           </>
+        ) : pendingView === "received" ? (
+          <>
+            <div><dt>Цена</dt><dd className="unpriced">{pendingPrice(pendingView)}</dd></div>
+            <div><dt>Сумма</dt><dd className="unpriced">{pendingPrice(pendingView)}</dd></div>
+          </>
         ) : (
           <div className="pending-price"><dt className="sr-only">Цена и сумма</dt><dd>{pendingPrice(pendingView)}</dd></div>
         )}
       </dl>
       {item.status === "matched" && (
         <div className="mt-3"><span className="sr-only">Отгрузка</span><Shipping eta={item.shippingEta} /></div>
+      )}
+      {pendingView === "received" && (
+        <p className="mt-3 unpriced">Срок отгрузки — {pendingPrice(pendingView)}</p>
       )}
     </article>
   );

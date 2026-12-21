@@ -10,9 +10,8 @@ import {
   STEP_IDS,
   stepStates,
 } from "./states";
-import { computeTotals } from "./totals";
 
-const states = buildDemoStates(computeTotals(order.items));
+const states = buildDemoStates(order.items);
 const plain = (s: string) => s.replace(/[\u00A0\u202F]/g, " ");
 
 describe("демо-состояния", () => {
@@ -50,9 +49,39 @@ describe("демо-состояния", () => {
     );
   });
 
-  it("на шаге «Заявка получена» счёта нет", () => {
-    expect(states.received.invoice).toBe("none");
-    expect(states.received.payment).toBe("invoice_pending");
+  it("при получении заявки все исходные позиции и количества сохранены без предложений", () => {
+    const { items, totals, pendingView } = states.received;
+    expect(items).toHaveLength(10);
+    expect(totals.pricedCount).toBe(0);
+    expect(totals.pendingItems).toHaveLength(10);
+    expect(PENDING_VIEW_TEXT[pendingView]).toMatchObject({ badge: "Подбираем", price: "уточним" });
+    expect(items).toEqual(order.items.map(({ id, clientName, quantity, unit }) => ({
+      id, clientName, quantity, unit,
+      status: "pending",
+      supplierName: null,
+      supplierSku: null,
+      unitPriceKopecks: null,
+      lineTotalKopecks: null,
+      shippingEta: null,
+    })));
+  });
+
+  it("на шаге «Заявка получена» нет счёта, прогресса и денежного итога", () => {
+    const state = states.received;
+    expect(state.invoice).toBe("none");
+    expect(state.payment).toBe("invoice_pending");
+    expect(state.amount).toBeNull();
+    expect(state.progress).toBeUndefined();
+    expect(state.totalsLabel).toBe("Сумма появится после подбора товаров");
+  });
+
+  it("с этапа подбора первой идёт позиция без предложения, сумма рассчитана по девяти остальным", () => {
+    for (const id of STEP_IDS.slice(1)) {
+      const state = states[id];
+      expect(state.items[0]).toMatchObject({ id: 10, status: "pending" });
+      expect(state.totals.pricedCount).toBe(9);
+      expect(plain(state.amount!)).toBe("131 786 ₽");
+    }
   });
 
   it("действие нужно только на шагах решения и оплаты", () => {

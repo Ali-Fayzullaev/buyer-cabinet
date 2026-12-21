@@ -1,6 +1,7 @@
 import { Clock3, Truck } from "lucide-react";
 import type { OrderItem } from "@/data/types";
 import { PENDING_VIEW_TEXT, type PendingView } from "@/lib/states";
+import { PhotoViewer } from "./PhotoViewer";
 
 // Каждая миниатюра занимает одну из девяти ячеек спрайта.
 const illustrations = [
@@ -12,6 +13,9 @@ const illustrations = [
 export function ItemMatch({ item, pendingView }: { item: OrderItem; pendingView: PendingView }) {
   if (item.status === "pending") {
     const { badge, hint } = PENDING_VIEW_TEXT[pendingView];
+    if (pendingView === "received") {
+      return <span className="badge sourcing" title={hint}>{badge}</span>;
+    }
     return (
       <div className="pending">
         <span>{pendingView === "matching" && <Clock3 size={15} />}{badge}</span>
@@ -23,9 +27,10 @@ export function ItemMatch({ item, pendingView }: { item: OrderItem; pendingView:
   return (
     <div className="offer">
       {index >= 0 && (
-        <div className="thumbnail" aria-hidden="true">
-          <span style={{ backgroundPosition: `${index % 3 * 50}% ${Math.floor(index / 3) * 50}%` }} />
-        </div>
+        <PhotoViewer className="thumbnail" title={item.supplierName}
+          caption={`Арт. ${item.supplierSku} · Изображение для примера`}>
+          <span className="product-photo" style={{ backgroundPosition: `${index % 3 * 50}% ${Math.floor(index / 3) * 50}%` }} />
+        </PhotoViewer>
       )}
       <div>
         <p>{item.supplierName}</p>
