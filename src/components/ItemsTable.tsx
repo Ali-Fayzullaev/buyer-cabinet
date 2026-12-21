@@ -56,7 +56,7 @@ export function ItemsTable({ items, pendingView }: Props) {
               </>
             ) : (
               <td colSpan={3} className="py-4 text-slate-600">
-                {PENDING_VIEW_TEXT[pendingView].hint}
+                {PENDING_VIEW_TEXT[pendingView].price}
               </td>
             )}
           </tr>

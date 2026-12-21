@@ -5,6 +5,7 @@ import {
   DEFAULT_STEP,
   parseStateParam,
   paymentStages,
+  PENDING_VIEW_TEXT,
   PROCESSING_STEPS,
   STEP_IDS,
   stepStates,
@@ -87,5 +88,15 @@ describe("степпер и оплата", () => {
     expect(parseStateParam("decision")).toBe("decision");
     expect(parseStateParam("nope")).toBe("matching");
     expect(parseStateParam(null)).toBe("matching");
+  });
+});
+
+describe("позиция без предложения", () => {
+  it.each(Object.entries(PENDING_VIEW_TEXT))("%s: без «0 ₽», сумм и голого прочерка", (_, t) => {
+    for (const text of [t.badge, t.hint, t.price]) {
+      expect(text).not.toMatch(/\d\s*₽/);
+      expect(text.trim()).not.toMatch(/^[—–-]$/);
+      expect(text.trim()).not.toBe("");
+    }
   });
 });

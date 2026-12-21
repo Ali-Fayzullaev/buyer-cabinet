@@ -1,4 +1,4 @@
-import { PAYMENT_LABELS, PAYMENT_STAGES, paymentStages, type DemoState } from "@/lib/states";
+import { PAYMENT_LABELS, PAYMENT_STAGES, PAYMENT_STAGES_DONE, paymentStages, type DemoState } from "@/lib/states";
 
 /** Оплата — отдельная линия от обработки: счёт не готов → ожидает оплаты → оплачено. */
 export function PaymentStatus({ state }: { state: DemoState }) {
@@ -28,7 +28,7 @@ export function PaymentStatus({ state }: { state: DemoState }) {
                 }`}
               >
                 {s === "done" && <span aria-hidden="true">✓ </span>}
-                {label}
+                {s === "done" ? PAYMENT_STAGES_DONE[i] : label}
                 <span className="sr-only">
                   , {s === "done" ? "пройдено" : s === "current" ? "сейчас" : "впереди"}
                 </span>

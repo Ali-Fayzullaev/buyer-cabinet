@@ -41,6 +41,9 @@ export type PaymentStatusId = "invoice_pending" | "unpaid" | "awaiting" | "paid"
 
 export const PAYMENT_STAGES = ["Счёт ещё не готов", "Ожидает оплаты", "Оплачено"] as const;
 
+/** Подпись пройденного этапа: «✓ Счёт ещё не готов» читалось бы наоборот. */
+export const PAYMENT_STAGES_DONE = ["Счёт выставлен", "Ожидает оплаты", "Оплачено"] as const;
+
 export const PAYMENT_LABELS: Record<PaymentStatusId, string> = {
   invoice_pending: "Счёт ещё не готов",
   unpaid: "Не оплачено",
@@ -208,20 +211,24 @@ function capitalize(s: string): string {
 
 /* ---------- Отображение позиции без предложения ---------- */
 
-export const PENDING_VIEW_TEXT: Record<PendingView, { badge: string; price: string; hint: string }> = {
+/**
+ * badge — статус позиции; hint — пояснение под бейджем;
+ * price — что стоит вместо цены, суммы и срока (никогда не «0 ₽» и не голый прочерк).
+ */
+export const PENDING_VIEW_TEXT: Record<PendingView, { badge: string; hint: string; price: string }> = {
   matching: {
     badge: "Подбираем",
-    price: "уточняется",
     hint: "Ищем предложение у поставщиков",
+    price: "уточняется",
   },
   unavailable: {
     badge: "Не удалось подобрать",
-    price: "нет предложения",
     hint: "Подходящего предложения у поставщиков нет",
+    price: "Цены нет — в итог не входит",
   },
   excluded: {
     badge: "Исключена по вашему согласованию",
-    price: "не входит в заказ",
-    hint: "Не входит в заказ и счёт",
+    hint: "Предложения не нашлось, заказ согласован без этой позиции",
+    price: "Не входит в заказ и счёт",
   },
 };

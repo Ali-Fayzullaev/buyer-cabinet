@@ -1,6 +1,6 @@
 import type { OrderItem } from "@/data/types";
 import { formatRub } from "@/lib/money";
-import type { PendingView } from "@/lib/states";
+import { PENDING_VIEW_TEXT, type PendingView } from "@/lib/states";
 import { ItemMatch } from "./ItemMatch";
 
 /** Позиция карточкой (телефон, до 640px). */
@@ -28,7 +28,11 @@ export function ItemCard({ item, pendingView }: { item: OrderItem; pendingView: 
             <Field label="Сумма" muted>уточняется</Field>
             <Field label="Срок отгрузки" muted>уточняется</Field>
           </>
-        ) : null}
+        ) : (
+          <Field label="Цена и сумма" muted>
+            {PENDING_VIEW_TEXT[pendingView].price}
+          </Field>
+        )}
       </dl>
     </article>
   );
