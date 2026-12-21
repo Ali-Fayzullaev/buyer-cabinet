@@ -12,6 +12,8 @@ import { OrderDetails } from "./OrderDetails";
 
 const totals = computeTotals(order.items);
 const demoStates = buildDemoStates(totals);
+// Позиции без предложения идут первыми, номера строк исходной заявки сохраняются.
+const displayItems = [...totals.pendingItems, ...order.items.filter(item => item.status === "matched")];
 
 export function Cabinet({ stateId }: { stateId: StepId }) {
   const state = demoStates[stateId];
@@ -34,7 +36,7 @@ export function Cabinet({ stateId }: { stateId: StepId }) {
           <InvoiceCard invoice={order.invoice} state={state} total={totals.pricedKopecks} />
         </div>
         {state.action && <ActionBox key={state.id} {...state.action} />}
-        <Items ref={itemsRef} items={order.items} state={state} totals={totals}
+        <Items ref={itemsRef} items={displayItems} state={state} totals={totals}
           search={search} onSearch={setSearch} />
         <OrderDetails payer={order.payer} invoice={order.invoice} state={state} />
         <footer>

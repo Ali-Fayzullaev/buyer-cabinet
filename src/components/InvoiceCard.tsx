@@ -42,7 +42,7 @@ export function InvoiceCard({ invoice, state, total }: Props) {
           <InvoiceButton invoice={invoice} available={available} />
           {available && (
             <button type="button" className="btn preview-button" aria-haspopup="dialog"
-              aria-label="Посмотреть счёт" title="Посмотреть счёт" onClick={() => setPreview(true)}>
+              aria-label="Открыть счёт" title="Открыть счёт" onClick={() => setPreview(true)}>
               <Eye size={21} />
             </button>
           )}

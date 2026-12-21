@@ -7,5 +7,6 @@ import { Cabinet } from "./Cabinet";
 /** Читает ?state=... на клиенте (статический экспорт не знает query на этапе сборки). */
 export function CabinetFromUrl() {
   const stateId = parseStateParam(useSearchParams().get("state"));
-  return <Cabinet stateId={stateId} />;
+  // При смене этапа открываем всю заявку, даже если до этого действовал фильтр или поиск.
+  return <Cabinet key={stateId} stateId={stateId} />;
 }

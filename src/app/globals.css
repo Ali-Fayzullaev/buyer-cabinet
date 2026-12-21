@@ -64,6 +64,15 @@ h2 { font-size: 21px; letter-spacing: -.03em; line-height: 1.3; }
 .topbar .container-page { height: 74px; position: relative; }
 .brand, .account, .title-row { display: flex; align-items: center; }
 .brand { gap: 8px; font-size: 24px; font-weight: 760; letter-spacing: -.055em; }
+.demo-label {
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: #eef2f7;
+  color: #526178;
+  font-size: 12px;
+  font-weight: 550;
+  letter-spacing: 0;
+}
 .brand-caption { margin-left: 21px; padding-left: 21px; border-left: 1px solid #dbe2eb; color: var(--muted); }
 .demo { margin-left: auto; position: relative; }
 .demo summary { border-radius: 9px; min-height: 36px; padding: 7px 12px; }
@@ -128,10 +137,13 @@ dialog::backdrop { background: #101d3566; }
 }
 .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
 .order-status { font-size: 13px; padding: 6px 12px; background: #e3edff; }
-:is(.shipped, .paid) { background: #dff8ee; color: #087853; }
-:is(.shipped, .paid)::before { background: #10af7b; }
-:is(.unpaid, .awaiting, .decision) { color: #995200; background: #fff4de; }
-:is(.unpaid, .awaiting, .decision)::before { background: #f59b10; }
+.order-status.shipped { background: #dff8ee; color: #087853; }
+.order-status.shipped::before { background: #10af7b; }
+.invoice .badge { color: #526178; background: #eef2f7; }
+.invoice .badge::before { background: #8290a5; }
+.invoice .paid::before { display: none; }
+.invoice .awaiting { color: #995200; background: #fff4de; }
+.invoice .awaiting::before { background: #f59b10; }
 
 /* Обработка и счёт */
 .panel {
@@ -420,13 +432,22 @@ footer { color: var(--muted); text-align: center; padding: 28px 0 36px; font-siz
   :root { --pad: 14px; }
   .filters span { display: none; }
   .brand { font-size: 18px; }
+  .demo summary svg:first-child { display: none; }
+  .demo summary { padding-inline: 7px; }
   .account { margin-left: 8px; }
 }
 @media print {
   :root { --pad: 10px; }
   body { background: white; }
   .container-page { width: 100%; }
-  .topbar, .tools, .art, .steps, .invoice-controls, .action button, .filters, .search, .mobile-items, .thumbnail { display: none; }
+  .topbar, .tools, .art, .steps, .invoice .invoice-controls, .action button, .filters, .search, .mobile-items, .thumbnail, .tracking .progress-link svg { display: none; }
+  .title-row { margin-block: 0 14px; }
+  .invoice-bottom { padding-top: 0; }
+  .items-toolbar { display: block; padding-block: 10px; }
+  .amount { font-size: 24px; }
+  .positions .request { gap: 4px; padding-right: 5px; }
+  .positions .request svg { display: none; }
+  .positions :is(th, td):nth-child(7) { padding-left: 1%; }
   .overview { display: flex; }
   .invoice { display: block; min-width: 33%; }
   .positions { display: table; font-size: 10px; }

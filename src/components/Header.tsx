@@ -38,6 +38,7 @@ export function Header({ order, current }: { order: Order; current: StepId }) {
         <div className="container-page flex items-center">
           <div className="brand">
             <Image src="/icon.svg" alt="" width={36} height={36} />СнабПро
+            <span className="demo-label">демо</span>
           </div>
           <span className="brand-caption">Кабинет покупателя</span>
           <DemoSwitcher current={current} />

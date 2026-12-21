@@ -21,7 +21,8 @@ export function DemoSwitcher({ current }: { current: StepId }) {
       onKeyDown={event => { if (event.key === "Escape") close(); }}>
       <summary className="btn">
         <SlidersHorizontal size={16} />
-        <span>Демо<span className="hidden sm:inline">-режим</span></span>
+        <span className="hidden sm:inline">Сменить этап</span>
+        <span className="sm:hidden">Этапы</span>
         <ChevronDown size={15} />
       </summary>
       <nav aria-label="Демо: состояние заявки">
