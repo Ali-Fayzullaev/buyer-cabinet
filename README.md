@@ -2,18 +2,18 @@
 
 Фронтенд-прототип страницы заявки для покупателя торговой компании: что происходит с заявкой, что подобрано, сколько стоит, что делать дальше, и скачивание счёта.
 
-**Демо:** https://ДЕМО-ССЫЛКА.vercel.app
+**Демо:** https://buyer-cabinet-853933.vercel.app
 
 Демо-состояния (открываются по прямой ссылке):
 
 | Шаг | Ссылка |
 | --- | --- |
-| 1. Заявка получена | [`?state=received`](https://ДЕМО-ССЫЛКА.vercel.app/?state=received) |
-| 2. Подбираем товары (9 из 10) — **по умолчанию, соответствует данным** | [`?state=matching`](https://ДЕМО-ССЫЛКА.vercel.app/?state=matching) |
-| 3. Нужно ваше решение | [`?state=decision`](https://ДЕМО-ССЫЛКА.vercel.app/?state=decision) |
-| 4. Согласовано, ждём оплату | [`?state=approved`](https://ДЕМО-ССЫЛКА.vercel.app/?state=approved) |
-| 5. Комплектуем заказ | [`?state=assembling`](https://ДЕМО-ССЫЛКА.vercel.app/?state=assembling) |
-| 6. Отгружено | [`?state=shipped`](https://ДЕМО-ССЫЛКА.vercel.app/?state=shipped) |
+| 1. Заявка получена | [`?state=received`](https://buyer-cabinet-853933.vercel.app/?state=received) |
+| 2. Подбираем товары (9 из 10) — **по умолчанию, соответствует данным** | [`?state=matching`](https://buyer-cabinet-853933.vercel.app/?state=matching) |
+| 3. Нужно ваше решение | [`?state=decision`](https://buyer-cabinet-853933.vercel.app/?state=decision) |
+| 4. Согласовано, ждём оплату | [`?state=approved`](https://buyer-cabinet-853933.vercel.app/?state=approved) |
+| 5. Комплектуем заказ | [`?state=assembling`](https://buyer-cabinet-853933.vercel.app/?state=assembling) |
+| 6. Отгружено | [`?state=shipped`](https://buyer-cabinet-853933.vercel.app/?state=shipped) |
 
 Переключать состояния можно и в тёмной панели «Демо: состояние заявки» сверху страницы. Она нужна проверяющему, к кабинету не относится.
 
